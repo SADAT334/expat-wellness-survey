@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Expat Wellness & Care Survey</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      /* Warm, natural greenish-white daylight palette */
+      --bg-top: #F2F6F0;
+      --bg-bottom: #E8EFE5;
+      --card-bg: #FCFDFB;
+      --surface-soft: #F4F8F2;
+      --sage-primary: #3B6E57;
+      --sage-hover: #2E5744;
+      --sage-tint: #E3EDE6;
+      --terracotta: #B85D43;
+      --terracotta-tint: #F9EBE7;
+      --ink-main: #1A2921;
+      --ink-body: #34463C;
+      --ink-muted: #5C6F64;
+      --border-soft: #D6E0D6;
+      --shadow-warm: 0 18px 40px -12px rgba(34, 56, 44, 0.11);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(165deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      color: var(--ink-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 540px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Gentle Header & Progress */
+    .top-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 0 4px;
+    }
+
+    .top-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    .back-btn {
+      background: none;
+      border: none;
+      color: var(--sage-primary);
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      padding: 4px 0;
+      visibility: hidden;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .back-btn:hover { text-decoration: underline; }
+    .back-btn.visible { visibility: visible; }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      background: rgba(59, 110, 87, 0.14);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--sage-primary);
+      border-radius: 999px;
+      transition: width 0.35s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+
+    /* Warm Paper Card */
+    .stage {
+      position: relative;
+      width: 100%;
+      min-height: 460px;
+      display: flex;
+      align-items: stretch;
+    }
+
+    .card {
+      width: 100%;
+      background: var(--card-bg);
+      border-radius: 26px;
+      padding: 34px 28px;
+      box-shadow: var(--shadow-warm);
+      border: 1px solid var(--border-soft);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+      position: relative;
+      user-select: none;
+      touch-action: pan-y;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+
+    @media (max-width: 480px) {
+      .card { padding: 26px 20px; border-radius: 22px; }
+    }
+
+    .card.swipeable {
+      cursor: grab;
+      touch-action: none;
+    }
+    .card.swipeable:active { cursor: grabbing; }
+
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      align-self: flex-start;
+      background: var(--sage-tint);
+      color: var(--sage-primary);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .question-text {
+      font-family: 'Lora', Georgia, serif;
+      font-size: clamp(1.3rem, 2.8vw, 1.6rem);
+      font-weight: 600;
+      line-height: 1.4;
+      color: var(--ink-main);
+      letter-spacing: -0.01em;
+    }
+
+    .body-copy {
+      font-size: 1rem;
+      color: var(--ink-body);
+      line-height: 1.62;
+    }
+
+    .wellness-list {
+      list-style: none;
+      margin-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: var(--surface-soft);
+      padding: 16px 18px;
+      border-radius: 16px;
+      border: 1px solid var(--border-soft);
+      font-size: 0.95rem;
+      color: var(--ink-body);
+    }
+
+    .wellness-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      line-height: 1.45;
+    }
+
+    .leaf-dot {
+      color: var(--sage-primary);
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    /* Gentle Swipe Stamps */
+    .stamp {
+      position: absolute;
+      top: 26px;
+      padding: 6px 15px;
+      border: 2.5px solid;
+      border-radius: 10px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 10;
+      background: rgba(252, 253, 251, 0.92);
+    }
+    .stamp.yes {
+      left: 26px;
+      color: var(--sage-primary);
+      border-color: var(--sage-primary);
+      transform: rotate(-10deg);
+    }
+    .stamp.no {
+      right: 26px;
+      color: var(--terracotta);
+      border-color: var(--terracotta);
+      transform: rotate(10deg);
+    }
+
+    /* Warm Swipe Buttons */
+    .swipe-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: auto;
+    }
+
+    .btn-swipe {
+      padding: 15px 16px;
+      border-radius: 16px;
+      border: 1.5px solid var(--border-soft);
+      background: var(--surface-soft);
+      color: var(--ink-main);
+      font-family: inherit;
+      font-size: 1.02rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.18s ease;
+    }
+    .btn-swipe.no:hover {
+      border-color: var(--terracotta);
+      color: var(--terracotta);
+      background: var(--terracotta-tint);
+    }
+    .btn-swipe.yes:hover {
+      border-color: var(--sage-primary);
+      color: var(--sage-primary);
+      background: var(--sage-tint);
+    }
+
+    .swipe-tip {
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+    }
+
+    /* High-Readability Choice Options */
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 11px;
+    }
+    @media (min-width: 480px) {
+      .options-grid.two-col {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .option-btn {
+      text-align: left;
+      padding: 14px 18px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border-soft);
+      background: var(--surface-soft);
+      color: var(--ink-main);
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 500;
+      line-height: 1.35;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .option-btn:hover {
+      border-color: var(--sage-primary);
+      background: #EBF3EC;
+      transform: translateY(-1px);
+    }
+    .option-btn.selected {
+      border-color: var(--sage-primary);
+      background: var(--sage-tint);
+      color: var(--ink-main);
+      font-weight: 700;
+    }
+
+    /* Number & Raffle Inputs */
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .number-wrapper {
+      display: flex;
+      align-items: center;
+      border: 1.5px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 4px 18px;
+      background: var(--surface-soft);
+    }
+    .number-wrapper:focus-within {
+      border-color: var(--sage-primary);
+      background: #FFFFFF;
+    }
+
+    .currency-prefix {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--sage-primary);
+      margin-right: 12px;
+    }
+
+    input[type="number"], input[type="text"], input[type="email"] {
+      width: 100%;
+      border: none;
+      outline: none;
+      font-family: inherit;
+      font-size: 1.15rem;
+      padding: 13px 0;
+      color: var(--ink-main);
+      background: transparent;
+    }
+
+    .text-field {
+      border: 1.5px solid var(--border-soft) !important;
+      border-radius: 14px;
+      padding: 13px 16px !important;
+      font-size: 1rem !important;
+      background: var(--surface-soft) !important;
+    }
+    .text-field:focus {
+      border-color: var(--sage-primary) !important;
+      background: #FFFFFF !important;
+    }
+
+    .consent-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 0.85rem;
+      color: var(--ink-body);
+      line-height: 1.45;
+      padding-top: 2px;
+    }
+    .consent-row input {
+      margin-top: 3px;
+      width: 16px;
+      height: 16px;
+      accent-color: var(--sage-primary);
+      flex-shrink: 0;
+    }
+
+    .primary-btn {
+      width: 100%;
+      padding: 16px;
+      border: none;
+      border-radius: 16px;
+      background: var(--sage-primary);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 1.02rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.18s ease, transform 0.15s ease;
+    }
+    .primary-btn:hover { background: var(--sage-hover); }
+    .primary-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .secondary-btn {
+      width: 100%;
+      padding: 14px;
+      border: 1.5px solid var(--border-soft);
+      border-radius: 16px;
+      background: transparent;
+      color: var(--ink-body);
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .secondary-btn:hover {
+      border-color: var(--sage-primary);
+      color: var(--sage-primary);
+      background: var(--surface-soft);
+    }
+
+    .error-msg {
+      color: var(--terracotta);
+      font-size: 0.88rem;
+      font-weight: 600;
+      min-height: 20px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-shell">
+  <div class="top-bar" id="topBar" style="display:none;">
+    <div class="top-meta">
+      <button class="back-btn" id="backBtn" onclick="prevStep()">← Back</button>
+      <span id="stepCounter">Question 1 of 12</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+  </div>
+
+  <div class="stage" id="stage"></div>
+</div>
+
+<script>
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzT987OFNcC_7TKxv2eBUblILuMq4iSNkSxdjasSZB-cXGHZZVKkEb5NvujMn6OB1wU/exec";
+
+  const questions = [
+    {
+      id: "region",
+      category: "Where You Live",
+      type: "choice",
+      twoCol: true,
+      text: "Which part of the world are you currently living in?",
+      options: ["Europe", "UK", "USA", "Canada", "Australia / NZ", "Middle East", "Other"]
+    },
+    {
+      id: "origin",
+      category: "Your Roots",
+      type: "choice",
+      twoCol: true,
+      text: "Where are you originally from?",
+      options: [
+        "Bangladesh",
+        "India",
+        "Pakistan",
+        "Middle East / North Africa",
+        "Europe",
+        "East / Southeast Asia",
+        "Americas / Oceania",
+        "Other"
+      ]
+    },
+    {
+      id: "neededPsychologist",
+      category: "Emotional Wellbeing",
+      type: "swipe",
+      text: "While living abroad, have you ever wished you could talk to a psychologist or counselor?"
+    },
+    {
+      id: "neededNutritionist",
+      category: "Nutrition & Health",
+      type: "swipe",
+      text: "While living abroad, have you ever wanted guidance from a nutritionist or dietitian?"
+    },
+    {
+      id: "heldBack",
+      category: "Access to Care",
+      type: "swipe",
+      text: "Have you ever held back from reaching out for mental health or nutrition support even though you needed it?"
+    },
+    {
+      id: "mainBarrier",
+      category: "What Gets in the Way",
+      type: "choice",
+      twoCol: false,
+      text: "What makes finding wellness support hardest for you where you live?",
+      options: [
+        "Sessions are too expensive",
+        "Long waiting lists for an appointment",
+        "Language or cultural misunderstandings",
+        "Not knowing where to find the right person",
+        "I haven't faced any barriers"
+      ]
+    },
+    {
+      id: "pastSupportType",
+      category: "Your Experience",
+      type: "choice",
+      twoCol: false,
+      text: "If you have spoken with a psychologist or nutritionist before, how did you meet?",
+      options: [
+        "In person where I currently live",
+        "Online with someone where I live",
+        "Online with someone from my home country",
+        "Both local and home-country specialists",
+        "I haven't consulted one yet"
+      ]
+    },
+    {
+      id: "prefersNativeLanguage",
+      category: "Cultural Comfort",
+      type: "swipe",
+      text: "Would it feel easier to open up to someone who speaks your native language and understands your culture and everyday food?"
+    },
+    {
+      id: "wouldUsePlatform",
+      category: "A New Way Forward",
+      type: "swipe",
+      text: "Would you use an online service that connects you with trusted psychologists and nutritionists from your home region at affordable rates?"
+    },
+    {
+      id: "currency",
+      category: "Fair Pricing",
+      type: "choice",
+      twoCol: true,
+      text: "Which currency is easiest for you to think in for the next two questions?",
+      options: ["EUR (€)", "USD ($)", "GBP (£)", "CAD ($)", "AUD ($)", "AED / SAR"]
+    },
+    {
+      id: "psychologistPrice",
+      category: "Fair Pricing",
+      type: "number",
+      text: "What feels like a fair, comfortable price for a 45-minute online session with a psychologist?",
+      hint: "Enter a number only (for example: 25)"
+    },
+    {
+      id: "nutritionistPrice",
+      category: "Fair Pricing",
+      type: "number",
+      text: "What feels like a fair, comfortable price for a 30–45 minute nutrition consultation with a personal meal plan?",
+      hint: "Enter a number only (for example: 20)"
+    }
+  ];
+
+  let currentStep = -1;
+  const answers = {};
+  const stage = document.getElementById("stage");
+  const topBar = document.getElementById("topBar");
+  const backBtn = document.getElementById("backBtn");
+  const stepCounter = document.getElementById("stepCounter");
+  const progressFill = document.getElementById("progressFill");
+
+  function render() {
+    if (currentStep === -1) {
+      topBar.style.display = "none";
+      stage.innerHTML = `
+        <div class="card">
+          <div>
+            <span class="kicker">Community Wellness Study</span>
+            <h1 class="question-text" style="margin-top:16px;">Caring for your mind & body while living abroad</h1>
+            <p class="body-copy" style="margin-top:12px;">
+              Living away from home brings unique stresses—and finding affordable care in your own language shouldn't be one of them. Share your experience to help us build a warmer, more accessible wellness space for expats.
+            </p>
+            <ul class="wellness-list">
+              <li><span class="leaf-dot">🌿</span><span>Takes about <strong>2 minutes</strong> (12 simple questions)</span></li>
+              <li><span class="leaf-dot">🔒</span><span><strong>Completely anonymous</strong>—no sign-up required</span></li>
+              <li><span class="leaf-dot">🎁</span><span>Optional entry to win a <strong>€10 voucher (Gutschein)</strong> at the end</span></li>
+            </ul>
+          </div>
+          <button class="primary-btn" onclick="nextStep()">Begin Survey →</button>
+        </div>
+      `;
+      return;
+    }
+
+    if (currentStep >= 0 && currentStep < questions.length) {
+      topBar.style.display = "flex";
+      backBtn.classList.toggle("visible", currentStep > 0);
+      stepCounter.textContent = `Question ${currentStep + 1} of ${questions.length}`;
+      progressFill.style.width = `${((currentStep + 1) / questions.length) * 100}%`;
+
+      const q = questions[currentStep];
+
+      if (q.type === "swipe") {
+        renderSwipeCard(q);
+      } else if (q.type === "choice") {
+        renderChoiceCard(q);
+      } else if (q.type === "number") {
+        renderNumberCard(q);
+      }
+      return;
+    }
+
+    if (currentStep === questions.length) {
+      topBar.style.display = "flex";
+      backBtn.classList.add("visible");
+      stepCounter.textContent = "Final Step";
+      progressFill.style.width = "100%";
+      renderRaffleCard();
+      return;
+    }
+
+    if (currentStep > questions.length) {
+      topBar.style.display = "none";
+      stage.innerHTML = `
+        <div class="card" style="text-align:center; justify-content:center; align-items:center;">
+          <span class="kicker">Thank You</span>
+          <h2 class="question-text">Your voice truly helps.</h2>
+          <p class="body-copy" style="max-width:380px;">
+            We've saved your answers safely. Thank you for taking two quiet minutes out of your day to help make mental health and nutrition care more human and accessible for expats everywhere.
+          </p>
+        </div>
+      `;
+    }
+  }
+
+  function renderSwipeCard(q) {
+    stage.innerHTML = `
+      <div class="card swipeable" id="swipeCard">
+        <div class="stamp yes" id="stampYes">YES</div>
+        <div class="stamp no" id="stampNo">NO</div>
+        <div>
+          <span class="kicker">${q.category}</span>
+          <h2 class="question-text" style="margin-top:16px;">${q.text}</h2>
+        </div>
+        <div>
+          <div class="swipe-controls">
+            <button class="btn-swipe no" onclick="commitSwipe('No')">✕ No</button>
+            <button class="btn-swipe yes" onclick="commitSwipe('Yes')">✓ Yes</button>
+          </div>
+          <p class="swipe-tip" style="margin-top:12px;">Swipe card left or right, or simply tap your answer</p>
+        </div>
+      </div>
+    `;
+    attachSwipePhysics(document.getElementById("swipeCard"));
+  }
+
+  function attachSwipePhysics(card) {
+    let startX = 0, currentX = 0, dragging = false;
+    const stampYes = document.getElementById("stampYes");
+    const stampNo = document.getElementById("stampNo");
+
+    card.addEventListener("pointerdown", (e) => {
+      if (e.target.tagName === "BUTTON") return;
+      dragging = true;
+      startX = e.clientX;
+      card.style.transition = "none";
+      card.setPointerCapture(e.pointerId);
+    });
+
+    card.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      currentX = e.clientX - startX;
+      const rotate = currentX * 0.04;
+      card.style.transform = `translateX(${currentX}px) rotate(${rotate}deg)`;
+
+      const ratio = Math.min(Math.abs(currentX) / 100, 1);
+      if (currentX > 0) {
+        stampYes.style.opacity = ratio;
+        stampNo.style.opacity = 0;
+      } else {
+        stampNo.style.opacity = ratio;
+        stampYes.style.opacity = 0;
+      }
+    });
+
+    card.addEventListener("pointerup", () => {
+      if (!dragging) return;
+      dragging = false;
+      card.style.transition = "transform 0.25s ease, opacity 0.25s ease";
+
+      if (currentX > 95) {
+        commitSwipe("Yes");
+      } else if (currentX < -95) {
+        commitSwipe("No");
+      } else {
+        card.style.transform = "translateX(0) rotate(0deg)";
+        stampYes.style.opacity = 0;
+        stampNo.style.opacity = 0;
+      }
+      currentX = 0;
+    });
+  }
+
+  function commitSwipe(val) {
+    const card = document.getElementById("swipeCard");
+    const q = questions[currentStep];
+    answers[q.id] = val;
+
+    if (card) {
+      const dir = val === "Yes" ? 1 : -1;
+      card.style.transform = `translateX(${dir * 420}px) rotate(${dir * 16}deg)`;
+      card.style.opacity = "0";
+    }
+    setTimeout(() => nextStep(), 200);
+  }
+
+  function renderChoiceCard(q) {
+    const saved = answers[q.id];
+    const buttonsHtml = q.options.map(opt => `
+      <button class="option-btn ${saved === opt ? 'selected' : ''}" onclick="selectChoice('${opt.replace(/'/g, "\\'")}')">
+        ${opt}
+      </button>
+    `).join("");
+
+    stage.innerHTML = `
+      <div class="card">
+        <div>
+          <span class="kicker">${q.category}</span>
+          <h2 class="question-text" style="margin-top:16px;">${q.text}</h2>
+        </div>
+        <div class="options-grid ${q.twoCol ? 'two-col' : ''}">
+          ${buttonsHtml}
+        </div>
+      </div>
+    `;
+  }
+
+  function selectChoice(val) {
+    const q = questions[currentStep];
+    answers[q.id] = val;
+    nextStep();
+  }
+
+  function renderNumberCard(q) {
+    const saved = answers[q.id] !== undefined ? answers[q.id] : "";
+    const currSymbol = (answers.currency || "EUR (€)").split(" ")[0];
+
+    stage.innerHTML = `
+      <div class="card">
+        <div>
+          <span class="kicker">${q.category}</span>
+          <h2 class="question-text" style="margin-top:16px;">${q.text}</h2>
+          <p class="body-copy" style="margin-top:8px; font-size:0.93rem; color:var(--ink-muted);">${q.hint}</p>
+        </div>
+        <div class="input-group">
+          <div class="number-wrapper">
+            <span class="currency-prefix">${currSymbol}</span>
+            <input type="number" id="numInput" min="0" max="10000" step="1" placeholder="0" value="${saved}" autofocus />
+          </div>
+          <div class="error-msg" id="numError"></div>
+          <button class="primary-btn" onclick="submitNumber()">Continue →</button>
+        </div>
+      </div>
+    `;
+
+    const input = document.getElementById("numInput");
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") submitNumber();
+    });
+  }
+
+  function submitNumber() {
+    const val = document.getElementById("numInput").value.trim();
+    const err = document.getElementById("numError");
+    if (val === "" || isNaN(val) || Number(val) < 0) {
+      err.textContent = "Please enter a valid number (0 or higher).";
+      return;
+    }
+    answers[questions[currentStep].id] = Number(val);
+    nextStep();
+  }
+
+  function renderRaffleCard() {
+    stage.innerHTML = `
+      <div class="card">
+        <div>
+          <span class="kicker">Optional Thank-You Draw</span>
+          <h2 class="question-text" style="margin-top:16px;">Would you like to enter our €10 voucher draw?</h2>
+          <p class="body-copy" style="margin-top:8px; font-size:0.93rem;">
+            Your survey responses stay completely anonymous in our research notes. Only share your name and email if you'd like a chance to win the €10 Gutschein.
+          </p>
+        </div>
+        <div class="input-group">
+          <input type="text" id="firstName" class="text-field" placeholder="First Name" />
+          <input type="text" id="lastName" class="text-field" placeholder="Last Name" />
+          <input type="email" id="email" class="text-field" placeholder="Email Address" />
+          <label class="consent-row">
+            <input type="checkbox" id="raffleConsent" />
+            <span>I agree that my name and email will only be used for the €10 voucher draw and deleted right afterward.</span>
+          </label>
+          <div class="error-msg" id="raffleError"></div>
+          <button class="primary-btn" id="btnRaffleSubmit" onclick="finalSubmit(true)">Submit & Join Voucher Draw</button>
+          <button class="secondary-btn" id="btnAnonSubmit" onclick="finalSubmit(false)">Skip Draw & Submit Anonymously</button>
+        </div>
+      </div>
+    `;
+  }
+
+  async function finalSubmit(withRaffle) {
+    const err = document.getElementById("raffleError");
+    err.textContent = "";
+
+    let payload = { ...answers, firstName: "", lastName: "", email: "" };
+
+    if (withRaffle) {
+      const fName = document.getElementById("firstName").value.trim();
+      const lName = document.getElementById("lastName").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const consent = document.getElementById("raffleConsent").checked;
+
+      if (!fName || !lName || !email || !email.includes("@")) {
+        err.textContent = "Please enter your first name, last name, and a valid email address.";
+        return;
+      }
+      if (!consent) {
+        err.textContent = "Please tick the box above so we can include you in the draw.";
+        return;
+      }
+      payload.firstName = fName;
+      payload.lastName = lName;
+      payload.email = email;
+    }
+
+    document.getElementById("btnRaffleSubmit").disabled = true;
+    document.getElementById("btnAnonSubmit").disabled = true;
+    document.getElementById("btnRaffleSubmit").textContent = "Saving your responses...";
+
+    try {
+      if (SCRIPT_URL && SCRIPT_URL !== "PASTE_YOUR_WEB_APP_URL_HERE") {
+        await fetch(SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+      }
+      currentStep++;
+      render();
+    } catch (e) {
+      err.textContent = "Something went wrong while saving. Please try again.";
+      document.getElementById("btnRaffleSubmit").disabled = false;
+      document.getElementById("btnAnonSubmit").disabled = false;
+      document.getElementById("btnRaffleSubmit").textContent = "Submit & Join Voucher Draw";
+    }
+  }
+
+  function nextStep() {
+    currentStep++;
+    render();
+  }
+
+  function prevStep() {
+    if (currentStep > 0) {
+      currentStep--;
+      render();
+    }
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (currentStep >= 0 && currentStep < questions.length) {
+      if (questions[currentStep].type === "swipe") {
+        if (e.key === "ArrowRight") commitSwipe("Yes");
+        if (e.key === "ArrowLeft") commitSwipe("No");
+      }
+    }
+  });
+
+  render();
+</script>
+</body>
+</html>
