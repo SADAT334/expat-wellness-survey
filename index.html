@@ -33,6 +33,7 @@
       background: linear-gradient(165deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
       color: var(--ink-main);
       min-height: 100vh;
+      min-height: 100dvh;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -48,6 +49,10 @@
       display: flex;
       flex-direction: column;
       gap: 18px;
+    }
+
+    @media (min-width: 1200px) {
+      .app-shell { max-width: 600px; }
     }
 
     /* Gentle Header & Progress */
@@ -300,7 +305,7 @@
       font-weight: 700;
     }
 
-    /* Number & Raffle Inputs */
+    /* Number, Textarea & Raffle Inputs */
     .input-group {
       display: flex;
       flex-direction: column;
@@ -339,15 +344,26 @@
     }
 
     .text-field {
+      width: 100%;
       border: 1.5px solid var(--border-soft) !important;
       border-radius: 14px;
       padding: 13px 16px !important;
+      font-family: inherit;
       font-size: 1rem !important;
+      color: var(--ink-main);
       background: var(--surface-soft) !important;
+      outline: none;
     }
     .text-field:focus {
       border-color: var(--sage-primary) !important;
       background: #FFFFFF !important;
+    }
+
+    textarea.text-field {
+      resize: vertical;
+      line-height: 1.5;
+      min-height: 110px;
+      user-select: text;
     }
 
     .consent-row {
@@ -408,6 +424,59 @@
       font-weight: 600;
       min-height: 20px;
     }
+
+    /* Thank You Connect Section */
+    .connect-divider {
+      width: 100%;
+      height: 1px;
+      background: var(--border-soft);
+      margin: 8px 0 4px;
+    }
+
+    .connect-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      max-width: 410px;
+    }
+
+    .connect-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .social-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-soft);
+      background: var(--surface-soft);
+      color: var(--ink-main);
+      text-decoration: none;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      transition: all 0.18s ease;
+    }
+
+    .social-pill:hover {
+      border-color: var(--sage-primary);
+      background: var(--sage-tint);
+      color: var(--sage-primary);
+      transform: translateY(-1px);
+    }
+
+    .social-pill svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
   </style>
 </head>
 <body>
@@ -416,7 +485,7 @@
   <div class="top-bar" id="topBar" style="display:none;">
     <div class="top-meta">
       <button class="back-btn" id="backBtn" onclick="prevStep()">← Back</button>
-      <span id="stepCounter">Question 1 of 12</span>
+      <span id="stepCounter">Question 1 of 13</span>
     </div>
     <div class="progress-track">
       <div class="progress-fill" id="progressFill"></div>
@@ -476,9 +545,11 @@
     {
       id: "mainBarrier",
       category: "What Gets in the Way",
-      type: "choice",
-      twoCol: false,
+      type: "multi",
+      allowOther: true,
+      exclusiveOption: "I haven't faced any barriers",
       text: "What makes finding wellness support hardest for you where you live?",
+      hint: "Select all that apply, or write your own below.",
       options: [
         "Sessions are too expensive",
         "Long waiting lists for an appointment",
@@ -490,9 +561,10 @@
     {
       id: "pastSupportType",
       category: "Your Experience",
-      type: "choice",
-      twoCol: false,
+      type: "multi",
+      exclusiveOption: "I haven't consulted one yet",
       text: "If you have spoken with a psychologist or nutritionist before, how did you meet?",
+      hint: "Select all that apply.",
       options: [
         "In person where I currently live",
         "Online with someone where I live",
@@ -534,6 +606,13 @@
       type: "number",
       text: "What feels like a fair, comfortable price for a nutrition consultation with a personal meal plan?",
       hint: "Enter a number only (for example: 20)"
+    },
+    {
+      id: "extraComments",
+      category: "Anything Else? (Optional)",
+      type: "textarea",
+      text: "Is there anything else you'd like to share—like a specific challenge, wish, or feature that would make this helpful for you?",
+      hint: "Completely optional. Skip if you'd like."
     }
   ];
 
@@ -557,7 +636,7 @@
               Living away from home brings unique stresses—and finding affordable care in your own language shouldn't be one of them. Share your experience to help us build a warmer, more accessible wellness space for expats.
             </p>
             <ul class="wellness-list">
-              <li><span class="leaf-dot">🌿</span><span>Takes about <strong>2 minutes</strong> (12 simple questions)</span></li>
+              <li><span class="leaf-dot">🌿</span><span>Takes about <strong>2 minutes</strong> (13 simple questions)</span></li>
               <li><span class="leaf-dot">🔒</span><span><strong>Completely anonymous</strong>—no sign-up required</span></li>
               <li><span class="leaf-dot">🎁</span><span>Optional entry to win a <strong>€10 voucher (Gutschein)</strong> at the end</span></li>
             </ul>
@@ -580,8 +659,12 @@
         renderSwipeCard(q);
       } else if (q.type === "choice") {
         renderChoiceCard(q);
+      } else if (q.type === "multi") {
+        renderMultiCard(q);
       } else if (q.type === "number") {
         renderNumberCard(q);
+      } else if (q.type === "textarea") {
+        renderTextareaCard(q);
       }
       return;
     }
@@ -601,9 +684,31 @@
         <div class="card" style="text-align:center; justify-content:center; align-items:center;">
           <span class="kicker">Thank You</span>
           <h2 class="question-text">Your voice truly helps.</h2>
-          <p class="body-copy" style="max-width:380px;">
+          <p class="body-copy" style="max-width:390px;">
             We've saved your answers safely. Thank you for taking two quiet minutes out of your day to help make mental health and nutrition care more human and accessible for expats everywhere.
           </p>
+
+          <div class="connect-divider"></div>
+
+          <div class="connect-box">
+            <p class="body-copy" style="font-size:0.93rem; color:var(--ink-muted); line-height:1.58;">
+              Have an idea worth building together, honest feedback to share, or up for a thoughtful debate over coffee (virtual or real)? Feel free to reach out—you can find me here:
+            </p>
+            <div class="connect-links">
+              <a href="https://www.sadatmahmud.com/" target="_blank" rel="noopener noreferrer" class="social-pill">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                Website
+              </a>
+              <a href="https://www.linkedin.com/in/sadatmahmud" target="_blank" rel="noopener noreferrer" class="social-pill">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>
+                LinkedIn
+              </a>
+              <a href="https://github.com/SADAT334" target="_blank" rel="noopener noreferrer" class="social-pill">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2z"/></svg>
+                GitHub
+              </a>
+            </div>
+          </div>
         </div>
       `;
     }
@@ -717,6 +822,92 @@
     nextStep();
   }
 
+  function renderMultiCard(q) {
+    const saved = answers[q.id + "_list"] || [];
+    const savedOther = answers[q.id + "_other"] || "";
+
+    const buttonsHtml = q.options.map(opt => {
+      const isSelected = saved.includes(opt);
+      return `
+        <button class="option-btn ${isSelected ? 'selected' : ''}" onclick="toggleMulti('${opt.replace(/'/g, "\\'")}')">
+          ${isSelected ? '✓ ' : ''}${opt}
+        </button>
+      `;
+    }).join("");
+
+    const otherHtml = q.allowOther ? `
+      <input
+        type="text"
+        id="multiOtherInput"
+        class="text-field"
+        placeholder="Other reason (optional)..."
+      />
+    ` : "";
+
+    stage.innerHTML = `
+      <div class="card">
+        <div>
+          <span class="kicker">${q.category}</span>
+          <h2 class="question-text" style="margin-top:16px;">${q.text}</h2>
+          <p class="body-copy" style="margin-top:8px; font-size:0.93rem; color:var(--ink-muted);">${q.hint || "Select all that apply."}</p>
+        </div>
+        <div class="options-grid">
+          ${buttonsHtml}
+          ${otherHtml}
+        </div>
+        <div>
+          <div class="error-msg" id="multiError"></div>
+          <button class="primary-btn" onclick="submitMulti()">Continue →</button>
+        </div>
+      </div>
+    `;
+
+    if (q.allowOther) {
+      document.getElementById("multiOtherInput").value = savedOther;
+    }
+  }
+
+  function toggleMulti(val) {
+    const q = questions[currentStep];
+    const otherInput = document.getElementById("multiOtherInput");
+    if (otherInput) answers[q.id + "_other"] = otherInput.value;
+
+    let selected = answers[q.id + "_list"] || [];
+    if (val === q.exclusiveOption) {
+      selected = selected.includes(val) ? [] : [val];
+      answers[q.id + "_other"] = "";
+    } else {
+      selected = selected.filter(item => item !== q.exclusiveOption);
+      if (selected.includes(val)) {
+        selected = selected.filter(item => item !== val);
+      } else {
+        selected.push(val);
+      }
+    }
+    answers[q.id + "_list"] = selected;
+    renderMultiCard(q);
+  }
+
+  function submitMulti() {
+    const q = questions[currentStep];
+    const selected = [...(answers[q.id + "_list"] || [])];
+    const otherInput = document.getElementById("multiOtherInput");
+    const otherText = otherInput ? otherInput.value.trim() : "";
+
+    if (otherText) {
+      answers[q.id + "_other"] = otherText;
+      selected.push(`Other: ${otherText}`);
+    }
+
+    if (selected.length === 0) {
+      document.getElementById("multiError").textContent = "Please select at least one option or write a reason.";
+      return;
+    }
+
+    answers[q.id] = selected.join("; ");
+    nextStep();
+  }
+
   function renderNumberCard(q) {
     const saved = answers[q.id] !== undefined ? answers[q.id] : "";
     const currSymbol = (answers.currency || "EUR (€)").split(" ")[0];
@@ -753,6 +944,40 @@
       return;
     }
     answers[questions[currentStep].id] = Number(val);
+    nextStep();
+  }
+
+  function renderTextareaCard(q) {
+    const saved = answers[q.id] || "";
+    stage.innerHTML = `
+      <div class="card">
+        <div>
+          <span class="kicker">${q.category}</span>
+          <h2 class="question-text" style="margin-top:16px;">${q.text}</h2>
+          <p class="body-copy" style="margin-top:8px; font-size:0.93rem; color:var(--ink-muted);">${q.hint}</p>
+        </div>
+        <div class="input-group">
+          <textarea
+            id="textAreaInput"
+            class="text-field"
+            rows="4"
+            placeholder="Write your thoughts here..."
+          ></textarea>
+          <button class="primary-btn" onclick="submitTextarea()">Continue →</button>
+          <button class="secondary-btn" onclick="skipTextarea()">Skip & Finish →</button>
+        </div>
+      </div>
+    `;
+    document.getElementById("textAreaInput").value = saved;
+  }
+
+  function submitTextarea() {
+    answers[questions[currentStep].id] = document.getElementById("textAreaInput").value.trim();
+    nextStep();
+  }
+
+  function skipTextarea() {
+    answers[questions[currentStep].id] = "";
     nextStep();
   }
 
