@@ -49,10 +49,16 @@
       display: flex;
       flex-direction: column;
       gap: 18px;
+      transition: max-width 0.25s ease;
     }
 
     @media (min-width: 1200px) {
       .app-shell { max-width: 600px; }
+    }
+
+    /* Wider presence on Welcome & Thank You screens */
+    .app-shell.shell-wide {
+      max-width: 680px;
     }
 
     /* Gentle Header & Progress */
@@ -129,6 +135,17 @@
       user-select: none;
       touch-action: pan-y;
       transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+
+    .card.card-featured {
+      padding: 44px 40px;
+      gap: 26px;
+    }
+
+    @media (max-width: 520px) {
+      .card.card-featured {
+        padding: 32px 22px;
+      }
     }
 
     @media (max-width: 480px) {
@@ -425,57 +442,155 @@
       min-height: 20px;
     }
 
-    /* Thank You Connect Section */
-    .connect-divider {
-      width: 100%;
-      height: 1px;
-      background: var(--border-soft);
-      margin: 8px 0 4px;
-    }
-
-    .connect-box {
+    /* Animated Coffee Cup Visual */
+    .coffee-hero {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 14px;
-      max-width: 410px;
+      gap: 6px;
+      margin-top: 4px;
     }
 
-    .connect-links {
+    .coffee-svg {
+      width: 68px;
+      height: 68px;
+    }
+
+    .steam-line {
+      stroke: var(--sage-primary);
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      fill: none;
+      opacity: 0;
+      animation: steamRise 2.6s ease-in-out infinite;
+    }
+    .steam-line.s2 { animation-delay: 0.7s; }
+    .steam-line.s3 { animation-delay: 1.4s; }
+
+    @keyframes steamRise {
+      0% { transform: translateY(4px); opacity: 0; }
+      35% { opacity: 0.7; }
+      100% { transform: translateY(-9px); opacity: 0; }
+    }
+
+    /* Interactive Vibe Selector */
+    .coffee-panel {
+      width: 100%;
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 20px;
+      padding: 24px 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .coffee-title {
+      font-family: 'Lora', Georgia, serif;
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--ink-main);
+    }
+
+    .vibe-pills {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
+      gap: 8px;
+    }
+
+    .vibe-btn {
+      padding: 9px 15px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-soft);
+      background: #FFFFFF;
+      color: var(--ink-body);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .vibe-btn:hover {
+      border-color: var(--sage-primary);
+      color: var(--sage-primary);
+    }
+
+    .vibe-btn.active {
+      background: var(--sage-primary);
+      border-color: var(--sage-primary);
+      color: #FFFFFF;
+      box-shadow: 0 6px 14px -4px rgba(59, 110, 87, 0.35);
+    }
+
+    .vibe-message {
+      font-size: 0.94rem;
+      color: var(--ink-body);
+      line-height: 1.55;
+      max-width: 460px;
+      min-height: 44px;
+      transition: opacity 0.2s ease;
+    }
+
+    /* Full-width High-Impact Social Buttons */
+    .connect-stack {
+      display: flex;
+      flex-direction: column;
       gap: 10px;
       width: 100%;
     }
 
-    .social-pill {
-      display: inline-flex;
+    .social-bar {
+      display: flex;
       align-items: center;
-      gap: 7px;
-      padding: 10px 18px;
-      border-radius: 999px;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      padding: 14px 20px;
+      border-radius: 14px;
       border: 1.5px solid var(--border-soft);
-      background: var(--surface-soft);
+      background: #FFFFFF;
       color: var(--ink-main);
       text-decoration: none;
       font-family: inherit;
-      font-size: 0.92rem;
+      font-size: 0.96rem;
       font-weight: 600;
-      transition: all 0.18s ease;
+      transition: transform 0.16s ease, box-shadow 0.18s ease, border-color 0.18s ease;
     }
 
-    .social-pill:hover {
-      border-color: var(--sage-primary);
-      background: var(--sage-tint);
-      color: var(--sage-primary);
-      transform: translateY(-1px);
-    }
-
-    .social-pill svg {
-      width: 16px;
-      height: 16px;
+    .social-bar svg {
+      width: 18px;
+      height: 18px;
       flex-shrink: 0;
+    }
+
+    .social-bar:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px -8px rgba(26, 41, 33, 0.18);
+    }
+
+    .social-bar.website {
+      border-color: var(--sage-primary);
+      color: var(--sage-primary);
+    }
+
+    .social-bar.linkedin {
+      background: #0A66C2;
+      border-color: #0A66C2;
+      color: #FFFFFF;
+    }
+
+    .social-bar.github {
+      background: #24292F;
+      border-color: #24292F;
+      color: #FFFFFF;
+    }
+
+    .social-bar.highlight {
+      transform: scale(1.02);
+      box-shadow: 0 10px 22px -6px rgba(59, 110, 87, 0.35);
     }
   </style>
 </head>
@@ -623,15 +738,18 @@
   const backBtn = document.getElementById("backBtn");
   const stepCounter = document.getElementById("stepCounter");
   const progressFill = document.getElementById("progressFill");
+  const appShell = document.querySelector(".app-shell");
 
   function render() {
+    appShell.classList.toggle("shell-wide", currentStep === -1 || currentStep > questions.length);
+
     if (currentStep === -1) {
       topBar.style.display = "none";
       stage.innerHTML = `
-        <div class="card">
+        <div class="card card-featured">
           <div>
             <span class="kicker">Community Wellness Study</span>
-            <h1 class="question-text" style="margin-top:16px;">Caring for your mind & body while living abroad</h1>
+            <h1 class="question-text" style="margin-top:16px; font-size:clamp(1.5rem, 3.1vw, 1.9rem);">Caring for your mind & body while living abroad</h1>
             <p class="body-copy" style="margin-top:12px;">
               Living away from home brings unique stresses—and finding affordable care in your own language shouldn't be one of them. Share your experience to help us build a warmer, more accessible wellness space for expats.
             </p>
@@ -681,31 +799,59 @@
     if (currentStep > questions.length) {
       topBar.style.display = "none";
       stage.innerHTML = `
-        <div class="card" style="text-align:center; justify-content:center; align-items:center;">
-          <span class="kicker">Thank You</span>
-          <h2 class="question-text">Your voice truly helps.</h2>
-          <p class="body-copy" style="max-width:390px;">
-            We've saved your answers safely. Thank you for taking two quiet minutes out of your day to help make mental health and nutrition care more human and accessible for expats everywhere.
-          </p>
+        <div class="card card-featured" style="text-align:center; align-items:center;">
+          <span class="kicker" style="align-self:center;">Response Saved · Thank You</span>
 
-          <div class="connect-divider"></div>
-
-          <div class="connect-box">
-            <p class="body-copy" style="font-size:0.93rem; color:var(--ink-muted); line-height:1.58;">
-              Have an idea worth building together, honest feedback to share, or up for a thoughtful debate over coffee (virtual or real)? Feel free to reach out—you can find me here:
+          <div>
+            <h2 class="question-text" style="font-size:clamp(1.55rem, 3.2vw, 2rem);">Your voice truly helps.</h2>
+            <p class="body-copy" style="max-width:470px; margin:12px auto 0;">
+              We've saved your answers safely. Thank you for taking two quiet minutes to help make mental health and nutrition care more human and accessible for expats everywhere.
             </p>
-            <div class="connect-links">
-              <a href="https://www.sadatmahmud.com/" target="_blank" rel="noopener noreferrer" class="social-pill">
+          </div>
+
+          <div class="coffee-panel">
+            <div class="coffee-hero">
+              <svg class="coffee-svg" viewBox="0 0 80 80" aria-hidden="true">
+                <!-- Animated steam -->
+                <path class="steam-line s1" d="M29 24 C26 19, 32 14, 29 9" />
+                <path class="steam-line s2" d="M40 22 C37 17, 43 12, 40 7" />
+                <path class="steam-line s3" d="M51 24 C48 19, 54 14, 51 9" />
+                <!-- Cup body -->
+                <rect x="20" y="30" width="40" height="30" rx="8" fill="#FCFDFB" stroke="#3B6E57" stroke-width="2.5"/>
+                <!-- Warm coffee surface -->
+                <rect x="23" y="33" width="34" height="6" rx="3" fill="#B85D43" opacity="0.28"/>
+                <!-- Handle -->
+                <path d="M60 36 C69 36, 69 52, 60 52" fill="none" stroke="#3B6E57" stroke-width="2.5" stroke-linecap="round"/>
+                <!-- Saucer -->
+                <ellipse cx="40" cy="64" rx="26" ry="4.5" fill="#E3EDE6" stroke="#3B6E57" stroke-width="2"/>
+                <!-- Subtle heart on cup -->
+                <path d="M40 50 C40 50 33 45.5 33 41.8 C33 39.8 34.7 38.5 36.5 38.5 C38 38.5 39.2 39.3 40 40.5 C40.8 39.3 42 38.5 43.5 38.5 C45.3 38.5 47 39.8 47 41.8 C47 45.5 40 50 40 50 Z" fill="#B85D43" opacity="0.78"/>
+              </svg>
+              <div class="coffee-title">Let's grab a coffee &amp; connect</div>
+            </div>
+
+            <div class="vibe-pills">
+              <button class="vibe-btn active" onclick="pickCoffeeVibe('coffee', this)">☕ Virtual Coffee</button>
+              <button class="vibe-btn" onclick="pickCoffeeVibe('build', this)">💡 Build Together</button>
+              <button class="vibe-btn" onclick="pickCoffeeVibe('debate', this)">💬 Good Debate</button>
+            </div>
+
+            <p class="vibe-message" id="vibeMessage">
+              Always up for meeting curious people. Say hi, share what you're working on, or drop a message anytime—virtual or real coffee!
+            </p>
+
+            <div class="connect-stack">
+              <a id="linkWebsite" href="https://www.sadatmahmud.com/" target="_blank" rel="noopener noreferrer" class="social-bar website highlight">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                Website
+                Visit Website · sadatmahmud.com
               </a>
-              <a href="https://www.linkedin.com/in/sadatmahmud" target="_blank" rel="noopener noreferrer" class="social-pill">
+              <a id="linkLinkedin" href="https://www.linkedin.com/in/sadatmahmud" target="_blank" rel="noopener noreferrer" class="social-bar linkedin">
                 <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>
-                LinkedIn
+                Connect on LinkedIn · sadatmahmud
               </a>
-              <a href="https://github.com/SADAT334" target="_blank" rel="noopener noreferrer" class="social-pill">
+              <a id="linkGithub" href="https://github.com/SADAT334" target="_blank" rel="noopener noreferrer" class="social-bar github">
                 <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2z"/></svg>
-                GitHub
+                Follow on GitHub · SADAT334
               </a>
             </div>
           </div>
@@ -1052,6 +1198,36 @@
       document.getElementById("btnAnonSubmit").disabled = false;
       document.getElementById("btnRaffleSubmit").textContent = "Submit & Join Voucher Draw";
     }
+  }
+
+  function pickCoffeeVibe(type, btn) {
+    document.querySelectorAll(".vibe-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+
+    document.querySelectorAll(".social-bar").forEach(a => a.classList.remove("highlight"));
+
+    const msg = document.getElementById("vibeMessage");
+    const copy = {
+      coffee: {
+        text: "Always up for meeting curious people. Say hi, share what you're working on, or drop a message anytime—virtual or real coffee!",
+        target: "linkWebsite"
+      },
+      build: {
+        text: "Have an idea worth building together? Let's compare notes on data, AI, or web projects—check out what I'm building on GitHub.",
+        target: "linkGithub"
+      },
+      debate: {
+        text: "Love a thoughtful, honest conversation or friendly debate? Connect with me on LinkedIn and send your hottest take.",
+        target: "linkLinkedin"
+      }
+    };
+
+    msg.style.opacity = 0;
+    setTimeout(() => {
+      msg.textContent = copy[type].text;
+      msg.style.opacity = 1;
+      document.getElementById(copy[type].target).classList.add("highlight");
+    }, 140);
   }
 
   function nextStep() {
