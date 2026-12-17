@@ -188,31 +188,64 @@
       line-height: 1.62;
     }
 
-    .wellness-list {
-      list-style: none;
-      margin-top: 16px;
+    /* Welcome screen visual upgrade */
+    .welcome-hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+    }
+
+    .welcome-icon-wrap {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: var(--sage-tint);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 4px;
+    }
+
+    .benefit-pills {
       display: flex;
       flex-direction: column;
       gap: 10px;
-      background: var(--surface-soft);
-      padding: 16px 18px;
-      border-radius: 16px;
-      border: 1px solid var(--border-soft);
-      font-size: 0.95rem;
-      color: var(--ink-body);
+      width: 100%;
+      margin-top: 6px;
     }
 
-    .wellness-list li {
+    .benefit-pill {
       display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      line-height: 1.45;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 16px;
+      border-radius: 14px;
+      font-size: 0.95rem;
+      color: var(--ink-main);
+      border: 1.5px solid var(--border-soft);
+      text-align: left;
     }
 
-    .leaf-dot {
-      color: var(--sage-primary);
-      font-weight: 700;
-      flex-shrink: 0;
+    .benefit-pill.time {
+      background: #EEF5EF;
+      border-color: #C7DEC9;
+    }
+    .benefit-pill.privacy {
+      background: #FBF6E9;
+      border-color: #EAD8AC;
+    }
+    .benefit-pill.reward {
+      background: var(--terracotta-tint);
+      border-color: #EBC8BE;
+    }
+
+    .welcome-foot {
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      margin-top: -12px;
     }
 
     /* Gentle Swipe Stamps */
@@ -747,19 +780,33 @@
       topBar.style.display = "none";
       stage.innerHTML = `
         <div class="card card-featured">
-          <div>
-            <span class="kicker">Community Wellness Study</span>
-            <h1 class="question-text" style="margin-top:16px; font-size:clamp(1.5rem, 3.1vw, 1.9rem);">Caring for your mind & body while living abroad</h1>
-            <p class="body-copy" style="margin-top:12px;">
-              Living away from home brings unique stresses—and finding affordable care in your own language shouldn't be one of them. Share your experience to help us build a warmer, more accessible wellness space for expats.
+          <div class="welcome-hero">
+            <div class="welcome-icon-wrap" aria-hidden="true">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#3B6E57" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 21c-4.97 0-9-3.58-9-8 0-3.31 2.24-6.15 5.44-7.35"/>
+                <path d="M12 21c4.97 0 9-3.58 9-8 0-3.31-2.24-6.15-5.44-7.35"/>
+                <path d="M12 21V9"/>
+                <path d="M12 9c0-3 2.5-5 5.5-5 0 3-2.5 5-5.5 5z"/>
+                <path d="M12 9c0-3-2.5-5-5.5-5 0 3 2.5 5 5.5 5z"/>
+              </svg>
+            </div>
+            <span class="kicker" style="align-self:center;">Community Wellness Study</span>
+            <h1 class="question-text" style="font-size:clamp(1.6rem, 3.4vw, 2.05rem); max-width:460px;">
+              Caring for your mind &amp; body while living abroad
+            </h1>
+            <p class="body-copy" style="max-width:460px;">
+              Living away from home brings unique stresses—let's help make affordable care in your own language easier to find.
             </p>
-            <ul class="wellness-list">
-              <li><span class="leaf-dot">🌿</span><span>Takes about <strong>2 minutes</strong> (13 simple questions)</span></li>
-              <li><span class="leaf-dot">🔒</span><span><strong>Completely anonymous</strong>—no sign-up required</span></li>
-              <li><span class="leaf-dot">🎁</span><span>Optional entry to win a <strong>€10 voucher (Gutschein)</strong> at the end</span></li>
-            </ul>
           </div>
+
+          <div class="benefit-pills">
+            <div class="benefit-pill time"><span>⏱️</span><span><strong>Under 2 minutes</strong> · 13 simple questions</span></div>
+            <div class="benefit-pill privacy"><span>🔒</span><span><strong>100% Anonymous</strong> · No sign-up required</span></div>
+            <div class="benefit-pill reward"><span>🎁</span><span><strong>€10 Voucher Draw</strong> · Optional thank-you entry</span></div>
+          </div>
+
           <button class="primary-btn" onclick="nextStep()">Begin Survey →</button>
+          <p class="welcome-foot">Fast &amp; mobile-friendly · Your answers stay private</p>
         </div>
       `;
       return;
